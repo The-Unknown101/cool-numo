@@ -1,0 +1,573 @@
+
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nederlandse Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .main-container {
+            width: 100%;
+            max-width: 600px;
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        .btn-shop {
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-shop:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+        }
+        .btn-topic {
+            background-color: #60a5fa;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 1rem;
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-topic:hover {
+            background-color: #3b82f6;
+            transform: translateY(-2px);
+        }
+        .answer-button {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .answer-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .correct {
+            background-color: #d1fae5;
+            border-color: #34d399;
+        }
+        .wrong {
+            background-color: #fee2e2;
+            border-color: #f87171;
+        }
+        .correct:hover {
+            background-color: #a7f3d0;
+        }
+        .wrong:hover {
+            background-color: #fecaca;
+        }
+        #message-box {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: opacity 0.3s ease-in-out;
+            opacity: 0;
+            z-index: 10;
+        }
+        #message-box.show {
+            opacity: 1;
+        }
+        #back-button {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background-color: #e5e7eb;
+            color: #4b5563;
+            font-size: 0.875rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease-in-out;
+        }
+        #back-button:hover {
+            background-color: #d1d5db;
+            transform: translateY(-2px);
+        }
+        .shop-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+        .shop-content {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 400px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+<!-- Main Menu -->
+<div id="main-menu" class="main-container">
+    <h1 class="text-4xl font-bold mb-8">Nederlandse Quiz</h1>
+    <p class="text-xl text-gray-600 mb-6">Kies een onderwerp om te starten:</p>
+    <div id="topic-container" class="space-y-4">
+        <button class="btn-topic w-full" data-topic="Werkwoorden">Werkwoorden</button>
+        <button class="btn-topic w-full" data-topic="Bijvoeglijke Naamwoorden">Bijvoeglijke Naamwoorden</button>
+        <button class="btn-topic w-full" data-topic="Voornaamwoorden">Voornaamwoorden</button>
+        <button class="btn-topic w-full" data-topic="Lidwoorden">Lidwoorden</button>
+        <button class="btn-topic w-full" data-topic="Tijden">Tijden</button>
+    </div>
+    
+    <!-- Money, Shop, and Level Tester container -->
+    <div class="mt-8 flex justify-between items-center">
+        <div id="money-display" class="bg-gray-800 text-white font-semibold py-2 px-4 rounded-full shadow-md">
+            <p id="money-text">¤ 0</p>
+        </div>
+        <div class="flex space-x-4">
+            <button id="level-tester-button" class="btn-shop">Niveautester</button>
+            <button id="shop-button" class="btn-shop">Winkel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Quiz Section -->
+<div id="quiz-section" class="main-container hidden">
+    <div class="flex flex-col items-center space-y-6">
+        <p id="question-text" class="text-xl font-semibold text-gray-800 mb-4 text-center">Laden...</p>
+        <div id="answers-container" class="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Answer buttons will be inserted here by JavaScript -->
+        </div>
+    </div>
+</div>
+
+<!-- Level Tester Section -->
+<div id="level-tester-section" class="main-container hidden">
+    <h2 class="text-3xl font-bold mb-6">Niveautester</h2>
+    <div id="level-tester-content">
+        <p id="level-tester-question-text" class="text-xl font-semibold text-gray-800 mb-4 text-center">Laden...</p>
+        <div id="level-tester-answers-container" class="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Answer buttons for level tester -->
+        </div>
+    </div>
+    <div id="level-tester-result" class="hidden">
+        <h3 class="text-2xl font-bold mb-4">Resultaat</h3>
+        <p id="final-score" class="text-lg font-medium text-gray-700 mb-2"></p>
+        <p id="final-level" class="text-xl font-bold text-blue-600 mb-4"></p>
+        <button id="restart-level-tester" class="btn-topic mt-4">Opnieuw testen</button>
+        <button id="back-from-level-tester" class="btn-shop mt-4">Terug naar menu</button>
+    </div>
+</div>
+
+<!-- Back Button (visible during quiz and level tester) -->
+<button id="back-button" class="hidden">Terug naar onderwerpen</button>
+
+<!-- Shop Modal -->
+<div id="shop-modal" class="shop-modal">
+    <div class="shop-content">
+        <h2 class="text-2xl font-bold mb-4">Winkel</h2>
+        <div class="space-y-4 text-left">
+            <div class="border-b pb-4">
+                <p class="font-bold text-gray-800 text-lg">Geldverdubbelaar</p>
+                <p class="text-sm text-gray-600">Verdubbel de hoeveelheid geld die je verdient per goed antwoord.</p>
+                <button id="buy-doubler-button" class="mt-2 w-full bg-green-500 text-white font-bold py-2 px-4 rounded-xl shadow-md hover:bg-green-600 transition-all duration-200">
+                    Koop voor <span id="doubler-cost">¤100</span>
+                </button>
+            </div>
+            <p id="doubler-info" class="text-sm text-gray-500">Je krijgt nu ¤20 per goed antwoord.</p>
+        </div>
+        <button id="close-shop-button" class="mt-6 w-full bg-red-500 text-white font-bold py-2 px-4 rounded-xl shadow-md hover:bg-red-600 transition-all duration-200">Sluiten</button>
+    </div>
+</div>
+
+<div id="message-box" class="bg-green-500 text-white"></div>
+
+<script>
+    // Message box for showing feedback to the user
+    function showMessage(message, type) {
+        const msgBox = document.getElementById('message-box');
+        msgBox.textContent = message;
+        msgBox.className = ''; // Reset classes
+        msgBox.classList.add('show');
+
+        if (type === 'correct') {
+            msgBox.classList.add('bg-green-500');
+        } else if (type === 'wrong') {
+            msgBox.classList.add('bg-red-500');
+        }
+
+        setTimeout(() => {
+            msgBox.classList.remove('show');
+        }, 1500);
+    }
+
+    // Quiz data
+    const quizData = {
+        "Werkwoorden": [
+            { q: "Wat is de verleden tijd van 'lopen'?", options: ["lopte", "liep", "gelopen"], a: "liep" },
+            { q: "Wat is het voltooid deelwoord van 'zwemmen'?", options: ["zwemde", "zwom", "gezwommen"], a: "gezwommen" },
+            { q: "Wat is de onvoltooid tegenwoordige tijd van 'zijn'?", options: ["is", "zijn", "waren"], a: "is" },
+            { q: "Vervoeg 'lezen' in de tegenwoordige tijd (jij)?", options: ["jij leest", "jij lees", "jij leestte"], a: "jij leest" },
+            { q: "Welk werkwoord is onregelmatig?", options: ["werken", "kopen", "koken"], a: "kopen" },
+            { q: "Wat is de verleden tijd van 'kopen'?", options: ["kocht", "koopte", "gekoopt"], a: "kocht" },
+            { q: "Welk woord is het voltooid deelwoord van 'bakken'?", options: ["bakte", "gebakken", "bakt"], a: "gebakken" },
+            { q: "Vervoeg 'slapen' in de verleden tijd (wij)?", options: ["wij sliepen", "wij slapen", "wij sliepte"], a: "wij sliepen" },
+            { q: "Wat is de onvoltooid tegenwoordige tijd van 'rijden'?", options: ["rijdt", "reed", "gereden"], a: "rijdt" },
+            { q: "Wat is het voltooid deelwoord van 'wassen'?", options: ["waste", "gewassen", "wassen"], a: "gewassen" }
+        ],
+        "Bijvoeglijke Naamwoorden": [
+            { q: "Welk woord is een bijvoeglijk naamwoord?", options: ["snelheid", "snel", "sneller"], a: "snel" },
+            { q: "Maak de zin af: 'De ____ hond rende door het park.'", options: ["blije", "blij", "blijheid"], a: "blije" },
+            { q: "Wat is de overtreffende trap van 'groot'?", options: ["grotter", "grootst", "groten"], a: "grootst" },
+            { q: "Welk woord beschrijft een eigenschap?", options: ["rennen", "mooi", "huis"], a: "mooi" },
+            { q: "Welke zin gebruikt het bijvoeglijk naamwoord correct?", options: ["De man is een lang.", "De lange man loopt.", "De lang man loopt."], a: "De lange man loopt." },
+            { q: "Wat is de vergrotende trap van 'hoog'?", options: ["hoogste", "hoger", "hooger"], a: "hoger" },
+            { q: "Welk bijvoeglijk naamwoord hoort bij 'zon'?", options: ["zonnig", "zonnigst", "zonnigste"], a: "zonnig" },
+            { q: "Maak de zin af: 'Het ____ meisje lachte.'", options: ["vrolijke", "vrolijk", "vrolijkheid"], a: "vrolijke" },
+            { q: "Wat is een bijvoeglijk naamwoord?", options: ["een werkwoord", "een woord dat een zelfstandig naamwoord beschrijft", "een zelfstandig naamwoord"], a: "een woord dat een zelfstandig naamwoord beschrijft" },
+            { q: "Welke zin bevat een bijvoeglijk naamwoord?", options: ["Ik loop naar huis.", "De rode auto is snel.", "De hond blaft hard."], a: "De rode auto is snel." }
+        ],
+        "Voornaamwoorden": [
+            { q: "Wat is het persoonlijk voornaamwoord in 'Jij loopt naar school'?", options: ["jij", "school", "loopt"], a: "jij" },
+            { q: "Welk woord is een bezittelijk voornaamwoord?", options: ["de", "mijn", "snel"], a: "mijn" },
+            { q: "Wat is het vragend voornaamwoord in 'Wie is daar?'", options: ["wie", "is", "daar"], a: "wie" },
+            { q: "Maak de zin af: 'Dit is de man ____ ik zag.'", options: ["die", "dat", "wat"], a: "die" },
+            { q: "Welke zin bevat een aanwijzend voornaamwoord?", options: ["Hij loopt hard.", "Deze schoenen zijn mooi.", "Ik eet een appel."], a: "Deze schoenen zijn mooi." },
+            { q: "Wat is het persoonlijk voornaamwoord in 'Hij gaat naar de winkel.'?", options: ["Hij", "gaat", "winkel"], a: "Hij" },
+            { q: "Welke zin bevat een bezittelijk voornaamwoord?", options: ["Dat is mijn auto.", "De auto is rood.", "Hij rijdt snel."], a: "Dat is mijn auto." },
+            { q: "Vul het woord in: '____ boek is dat?'", options: ["Welk", "Wie", "Waar"], a: "Welk" },
+            { q: "Wat is het reflexief voornaamwoord in 'Zij wast zich.'?", options: ["Zij", "wast", "zich"], a: "zich" },
+            { q: "Welk woord is een betrekkelijk voornaamwoord?", options: ["De", "wat", "snel"], a: "wat" }
+        ],
+        "Lidwoorden": [
+            { q: "Welk lidwoord hoort bij 'fiets'?", options: ["de", "het", "een"], a: "de" },
+            { q: "Wat is een onbepaald lidwoord?", options: ["de", "het", "een"], a: "een" },
+            { q: "Wat is het juiste lidwoord voor 'boek'?", options: ["de", "het", "een"], a: "het" },
+            { q: "Welke zin gebruikt het lidwoord correct?", options: ["een man loopt.", "de man loopt.", "de een man loopt."], a: "de man loopt." },
+            { q: "Wat is een lidwoord?", options: ["een zelfstandig naamwoord", "een werkwoord", "een woord dat een zelfstandig naamwoord voorafgaat"], a: "een woord dat een zelfstandig naamwoord voorafgaat" },
+            { q: "Welk lidwoord hoort bij 'huis'?", options: ["de", "het", "een"], a: "het" },
+            { q: "Wat is het juiste lidwoord voor 'appel'?", options: ["de", "het", "een"], a: "de" },
+            { q: "Welk woord is een bepaald lidwoord?", options: ["een", "de", "een"], a: "de" },
+            { q: "Maak de zin af: 'Ik zie ____ kat.'", options: ["de", "het", "een"], a: "een" },
+            { q: "Welk lidwoord hoort bij 'stoel'?", options: ["de", "het", "een"], a: "de" }
+        ],
+        "Tijden": [
+            { q: "Wat is de verleden tijd van 'gaan'?", options: ["ga", "ging", "gegaan"], a: "ging" },
+            { q: "Welke zin staat in de tegenwoordige tijd?", options: ["Hij kookte gisteren.", "Hij kookt nu.", "Hij heeft gekookt."], a: "Hij kookt nu." },
+            { q: "Wat is het voltooid deelwoord in 'Ik heb gegeten'?", options: ["ik", "heb", "gegeten"], a: "gegeten" },
+            { q: "Welke zin staat in de verleden tijd?", options: ["Zij zwemt.", "Zij zwom.", "Zij heeft gezwommen."], a: "Zij zwom." },
+            { q: "Wat is de juiste vorm in de toekomende tijd?", options: ["zal lopen", "liep", "loopt"], a: "zal lopen" },
+            { q: "Wat is de verleden tijd van 'doen'?", options: ["doed", "deed", "gedaan"], a: "deed" },
+            { q: "Welke zin staat in de onvoltooid verleden tijd?", options: ["Ik loop.", "Ik liep.", "Ik heb gelopen."], a: "Ik liep." },
+            { q: "Wat is de voltooid tegenwoordige tijd van 'werken'?", options: ["werkte", "heeft gewerkt", "werkt"], a: "heeft gewerkt" },
+            { q: "Welke zin gebruikt de correcte tijdsvorm?", options: ["Zij schreef de brief.", "Zij schreef de brief schrijven.", "Zij heeft de brief schrijven."], a: "Zij schreef de brief." },
+            { q: "Wat is de onvoltooid verleden tijd van 'drinken'?", options: ["drinkt", "dronk", "gedronken"], a: "dronk" }
+        ]
+    };
+
+    // Global state variables
+    let currentTopic = '';
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let totalMoney = 0;
+    let moneyPerCorrectAnswer = 10;
+    let doublerCost = 100;
+    let currentBonus = 0;
+    let isQuizActive = false;
+    let isLevelTesterActive = false;
+    let isQuestionLocked = false;
+    let levelTesterQuestions = [];
+    let levelTesterScore = 0;
+    let levelTesterQuestionIndex = 0;
+
+    // DOM Elements
+    const mainMenu = document.getElementById('main-menu');
+    const quizSection = document.getElementById('quiz-section');
+    const levelTesterSection = document.getElementById('level-tester-section');
+    const questionTextElement = document.getElementById('question-text');
+    const answersContainer = document.getElementById('answers-container');
+    const moneyDisplay = document.getElementById('money-display');
+    const moneyText = document.getElementById('money-text');
+    const backButton = document.getElementById('back-button');
+    const shopModal = document.getElementById('shop-modal');
+    const shopButton = document.getElementById('shop-button');
+    const levelTesterButton = document.getElementById('level-tester-button');
+    const buyDoublerButton = document.getElementById('buy-doubler-button');
+    const doublerCostElement = document.getElementById('doubler-cost');
+    const doublerInfoElement = document.getElementById('doubler-info');
+    const closeShopButton = document.getElementById('close-shop-button');
+    const levelTesterQuestionText = document.getElementById('level-tester-question-text');
+    const levelTesterAnswersContainer = document.getElementById('level-tester-answers-container');
+    const levelTesterResult = document.getElementById('level-tester-result');
+    const levelTesterContent = document.getElementById('level-tester-content');
+    const finalScoreElement = document.getElementById('final-score');
+    const finalLevelElement = document.getElementById('final-level');
+    const restartLevelTesterButton = document.getElementById('restart-level-tester');
+    const backFromLevelTesterButton = document.getElementById('back-from-level-tester');
+
+    // Functie om de quiz te starten
+    function startQuiz(topic) {
+        currentTopic = topic;
+        currentQuestions = [...quizData[topic]];
+        shuffleArray(currentQuestions);
+        currentQuestionIndex = 0;
+        currentBonus = 0;
+        isQuizActive = true;
+        
+        mainMenu.classList.add('hidden');
+        quizSection.classList.remove('hidden');
+        backButton.classList.remove('hidden');
+
+        renderQuestion();
+    }
+
+    // Functie om een vraag te renderen
+    function renderQuestion() {
+        isQuestionLocked = false;
+        if (currentQuestions.length === 0) {
+            currentQuestions = [...quizData[currentTopic]];
+            shuffleArray(currentQuestions);
+            currentQuestionIndex = 0;
+        }
+
+        const currentQuestion = currentQuestions[currentQuestionIndex];
+        questionTextElement.textContent = currentQuestion.q;
+        answersContainer.innerHTML = '';
+        
+        const options = [...currentQuestion.options];
+        options.push(currentQuestion.a);
+        shuffleArray(options);
+
+        options.forEach(option => {
+            const button = document.createElement('button');
+            button.textContent = option;
+            button.className = 'answer-button w-full text-center px-4 py-3 bg-gray-200 text-gray-800 rounded-xl font-medium border-2 border-gray-200 transition-all duration-200 focus:outline-none';
+            button.onclick = () => checkAnswer(option, currentQuestion.a, button);
+            answersContainer.appendChild(button);
+        });
+    }
+
+    // Functie om antwoord te controleren
+    function checkAnswer(selectedOption, correctAnswer, button) {
+        if (isQuestionLocked) return;
+        isQuestionLocked = true;
+
+        if (selectedOption === correctAnswer) {
+            currentBonus += 0.1;
+            totalMoney += moneyPerCorrectAnswer + currentBonus;
+            showMessage('Correct!', 'correct');
+            button.classList.add('correct');
+            button.classList.remove('bg-gray-200', 'border-gray-200');
+        } else {
+            currentBonus = 0;
+            showMessage('Fout...', 'wrong');
+            button.classList.add('wrong');
+            button.classList.remove('bg-gray-200', 'border-gray-200');
+        }
+        
+        updateMoneyDisplay();
+
+        Array.from(answersContainer.children).forEach(btn => {
+            btn.disabled = true;
+        });
+
+        setTimeout(() => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex >= currentQuestions.length) {
+                shuffleArray(currentQuestions);
+                currentQuestionIndex = 0;
+            }
+            renderQuestion();
+        }, 1500);
+    }
+    
+    // Functies voor de Niveautester
+    function startLevelTester() {
+        levelTesterQuestions = [];
+        levelTesterScore = 0;
+        levelTesterQuestionIndex = 0;
+        isLevelTesterActive = true;
+        
+        // Combineer 2 willekeurige vragen van elk onderwerp
+        for (const topic in quizData) {
+            const questions = [...quizData[topic]];
+            shuffleArray(questions);
+            levelTesterQuestions.push(...questions.slice(0, 2));
+        }
+        shuffleArray(levelTesterQuestions);
+        
+        mainMenu.classList.add('hidden');
+        levelTesterSection.classList.remove('hidden');
+        backButton.classList.remove('hidden');
+        levelTesterResult.classList.add('hidden');
+        levelTesterContent.classList.remove('hidden');
+        
+        renderLevelTesterQuestion();
+    }
+    
+    function renderLevelTesterQuestion() {
+        isQuestionLocked = false;
+        const currentQuestion = levelTesterQuestions[levelTesterQuestionIndex];
+        levelTesterQuestionText.textContent = `Vraag ${levelTesterQuestionIndex + 1} van ${levelTesterQuestions.length}: ${currentQuestion.q}`;
+        levelTesterAnswersContainer.innerHTML = '';
+        
+        const options = [...currentQuestion.options];
+        options.push(currentQuestion.a);
+        shuffleArray(options);
+
+        options.forEach(option => {
+            const button = document.createElement('button');
+            button.textContent = option;
+            button.className = 'answer-button w-full text-center px-4 py-3 bg-gray-200 text-gray-800 rounded-xl font-medium border-2 border-gray-200 transition-all duration-200 focus:outline-none';
+            button.onclick = () => checkLevelTesterAnswer(option, currentQuestion.a, button);
+            levelTesterAnswersContainer.appendChild(button);
+        });
+    }
+
+    function checkLevelTesterAnswer(selectedOption, correctAnswer, button) {
+        if (isQuestionLocked) return;
+        isQuestionLocked = true;
+        
+        if (selectedOption === correctAnswer) {
+            levelTesterScore++;
+            button.classList.add('correct');
+            button.classList.remove('bg-gray-200', 'border-gray-200');
+        } else {
+            button.classList.add('wrong');
+            button.classList.remove('bg-gray-200', 'border-gray-200');
+        }
+        
+        Array.from(levelTesterAnswersContainer.children).forEach(btn => {
+            btn.disabled = true;
+        });
+
+        setTimeout(() => {
+            levelTesterQuestionIndex++;
+            if (levelTesterQuestionIndex < levelTesterQuestions.length) {
+                renderLevelTesterQuestion();
+            } else {
+                showLevelTesterResult();
+            }
+        }, 1500);
+    }
+
+    function showLevelTesterResult() {
+        levelTesterContent.classList.add('hidden');
+        levelTesterResult.classList.remove('hidden');
+        
+        let level = '';
+        if (levelTesterScore >= 8) {
+            level = 'Expert';
+        } else if (levelTesterScore >= 5) {
+            level = 'Gevorderd';
+        } else {
+            level = 'Beginner';
+        }
+
+        finalScoreElement.textContent = `Je hebt ${levelTesterScore} van de 10 vragen goed beantwoord.`;
+        finalLevelElement.textContent = `Jouw niveau is: ${level}`;
+    }
+    
+    // Functie om de geldweergave bij te werken
+    function updateMoneyDisplay() {
+        moneyText.textContent = `¤ ${totalMoney.toFixed(1)}`;
+        doublerCostElement.textContent = `¤${doublerCost}`;
+        doublerInfoElement.textContent = `Je krijgt nu ¤${moneyPerCorrectAnswer} per goed antwoord.`;
+    }
+
+    // Shuffle array function
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    // Back button to main menu
+    backButton.addEventListener('click', () => {
+        isQuizActive = false;
+        isLevelTesterActive = false;
+        mainMenu.classList.remove('hidden');
+        quizSection.classList.add('hidden');
+        levelTesterSection.classList.add('hidden');
+        backButton.classList.add('hidden');
+    });
+
+    // Topic selection
+    document.getElementById('topic-container').addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON') {
+            const topic = e.target.dataset.topic;
+            if (topic) {
+                startQuiz(topic);
+            }
+        }
+    });
+
+    // Shop functions
+    shopButton.addEventListener('click', () => {
+        shopModal.style.display = 'flex';
+        updateMoneyDisplay();
+    });
+
+    closeShopButton.addEventListener('click', () => {
+        shopModal.style.display = 'none';
+    });
+
+    buyDoublerButton.addEventListener('click', () => {
+        if (totalMoney >= doublerCost) {
+            totalMoney -= doublerCost;
+            moneyPerCorrectAnswer *= 2;
+            doublerCost *= 1.5;
+            doublerCost = Math.round(doublerCost); // Rond de kosten af
+            showMessage('Geldverdubbelaar gekocht!', 'correct');
+            updateMoneyDisplay();
+        } else {
+            showMessage('Niet genoeg geld!', 'wrong');
+        }
+    });
+
+    // Level Tester Button function
+    levelTesterButton.addEventListener('click', () => {
+        startLevelTester();
+    });
+
+    // Level Tester result buttons
+    restartLevelTesterButton.addEventListener('click', () => {
+        startLevelTester();
+    });
+
+    backFromLevelTesterButton.addEventListener('click', () => {
+        isLevelTesterActive = false;
+        mainMenu.classList.remove('hidden');
+        levelTesterSection.classList.add('hidden');
+        backButton.classList.add('hidden');
+    });
+
+    // Initial display update
+    updateMoneyDisplay();
+</script>
+</body>
+</html>
